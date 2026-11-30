@@ -21,6 +21,11 @@ public class EnemyPool : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        if(Instance == this) Instance = null;
+    }
+
     public Enemy Get(EnemyDefinition definition, Transform target)
     {
         Enemy enemy = idle.Count > 0 ? idle.Pop() : Instantiate(enemyPrefab, transform);

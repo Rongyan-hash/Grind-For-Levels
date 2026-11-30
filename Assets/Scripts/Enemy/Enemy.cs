@@ -30,7 +30,7 @@ public class Enemy : MonoBehaviour
         this.definition = definition;
         this.target = target;
         currentHp = definition.Hp;
-        attackTimer = 0f;//池化必须
+        attackTimer = 0f;//池化
     }
 
     private void OnDestroy()

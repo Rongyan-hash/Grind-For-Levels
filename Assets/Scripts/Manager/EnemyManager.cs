@@ -6,7 +6,12 @@ public class EnemyManager : MonoBehaviour
 {
     public static EnemyManager Instance { get; private set; }
     //readonly只读字段的修饰符，只能在声明时或构造函数中赋值，之后不能再修改。它保证了字段的值在对象的生命周期内保持不变。
-    private readonly List<Enemy> enemies = new List<Enemy>();
+    private readonly/*修饰符*/ List<Enemy> enemies = new List<Enemy>();
+
+    private void Start()
+    {
+        GameManager.Instance.GameOver += HandleGameOver;
+    }
 
     private void Awake()
     {
@@ -25,6 +30,10 @@ public class EnemyManager : MonoBehaviour
         if (Instance == this)
         {
             Instance = null;
+        }
+        if(GameManager.Instance != null)
+        {
+            GameManager.Instance.GameOver -= HandleGameOver;
         }
     }
 
@@ -85,5 +94,18 @@ public class EnemyManager : MonoBehaviour
                }
         }
         return nearest;
+    }
+
+    private void HandleGameOver()
+    {
+        Enemy[] snapshot = enemies.ToArray();
+        for(int i=0;i<snapshot.Length;i++)
+        {
+            if(snapshot[i] != null)
+            {
+                EnemyPool.Instance.Release(snapshot[i]);
+            }
+        }
+        enemies.Clear();
     }
 }

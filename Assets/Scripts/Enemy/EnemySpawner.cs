@@ -23,6 +23,7 @@ public class EnemySpawner : MonoBehaviour
 
     private void Update()
     {
+        if(GameManager.Instance != null && GameManager.Instance.IsGameOver) return;
         //Debug.Log($"Spawner Update timer={spawnTimer:F2}");
         spawnTimer -= Time.deltaTime;//计时器递减
         if(spawnTimer > 0f) return;

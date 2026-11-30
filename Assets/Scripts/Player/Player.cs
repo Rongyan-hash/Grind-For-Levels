@@ -1,6 +1,6 @@
-using UnityEditor.Callbacks;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class Player : MonoBehaviour
 {
@@ -10,8 +10,6 @@ public class Player : MonoBehaviour
     private int attack;
     [SerializeField]
     private int maxHp = 100;
-    [SerializeField]
-    private Player profab;
     [SerializeField]
     private float moveSpeed = 5f;
     [SerializeField]
@@ -40,38 +38,56 @@ public class Player : MonoBehaviour
     }
     public void TakeDamage(int damage)
     {
+        if(IsDead) return;
         currentHp -= damage;
         IsExceedMaxHp();
-        Debug.Log($"Player took {damage} damage. Current HP: {currentHp}");
+        //Debug.Log($"Player took {damage} damage. Current HP: {currentHp}");
         if(currentHp <= 0)
         {
+            currentHp = 0;
             Die();
         }
     }
     private void Die()
     {
         Debug.Log("Player has died.");
-        if(IsDead) return;
-        currentHp = 0;
+        rb.linearVelocity = Vector2.zero;//停下
+        GameManager.Instance.EndGame();
     }
     private void Awake() => rb = GetComponent<Rigidbody2D>();
     private void Update()
     {
-        //Keyboard.current is a part of the new Input System in Unity. It allows you to check the state of keys on the keyboard.
-        float x = (Keyboard.current.dKey.isPressed ? 1 : 0) - (Keyboard.current.aKey.isPressed ? 1 : 0);
-        float y = (Keyboard.current.wKey.isPressed ? 1 : 0) - (Keyboard.current.sKey.isPressed ? 1 : 0);
-        direction = new Vector2(x, y).normalized;
-        attackTimer -= Time.deltaTime;//每帧减，计时
-        if(attackTimer > 0f) return;//还在冷却，这一帧啥都不做
-        Enemy target = EnemyManager.Instance.GetNearest(transform.position, attackRange);
-        if(target == null) return;
-        attackTimer = attackInterval;//发射前先重置冷却
-        Vector2 attackDirection = (target.transform.position - transform.position).normalized;
-        Bullet bullet = Instantiate(bulletPrefab, transform.position, Quaternion.identity);
-        bullet.Initialize(attackDirection, attack);
+        if(!IsDead)
+        {
+            //Keyboard.current is a part of the new Input System in Unity. It allows you to check the state of keys on the keyboard.
+            float x = (Keyboard.current.dKey.isPressed ? 1 : 0) - (Keyboard.current.aKey.isPressed ? 1 : 0);
+            float y = (Keyboard.current.wKey.isPressed ? 1 : 0) - (Keyboard.current.sKey.isPressed ? 1 : 0);
+            direction = new Vector2(x, y).normalized;
+            attackTimer -= Time.deltaTime;//每帧减，计时
+            if(attackTimer > 0f) return;//还在冷却，这一帧啥都不做
+            Enemy target = EnemyManager.Instance.GetNearest(transform.position, attackRange);
+            if(target == null) return;
+            attackTimer = attackInterval;//发射前先重置冷却
+            Vector2 attackDirection = (target.transform.position - transform.position).normalized;
+            Bullet bullet = Instantiate(bulletPrefab, transform.position, Quaternion.identity);
+            bullet.Initialize(attackDirection, attack);
+        }
+        else
+        {
+            return;
+        }
     }
     private void FixedUpdate()
     {
+        if(IsDead)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
        rb.linearVelocity = direction * moveSpeed;
+    }
+    public void Restart()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }
